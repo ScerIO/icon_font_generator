@@ -31,13 +31,9 @@ class CharStringOptimizer {
       prevOpnds.addAll(currOpnds);
       return true;
     } else if (op == hlineto || op == vlineto) {
-      final prevIsOdd = prevOpnds.length.isOdd;
-      final currIsOdd = currOpnds.length.isOdd;
-
-      if (prevIsOdd &&
-          currIsOdd &&
-          prevOpnds.first.value == currOpnds.first.value) {
-        currOpnds.removeAt(0);
+      // The lines alternate axes, so an even count ends on the other axis and
+      // the next command's first line can follow it; every operand is a line.
+      if (prevOpnds.length.isEven) {
         prevOpnds.addAll(currOpnds);
         return true;
       }
@@ -45,19 +41,10 @@ class CharStringOptimizer {
       prevOpnds.addAll(currOpnds);
       return true;
     } else if (op == hhcurveto || op == vvcurveto) {
-      final prevHasDelta = prevOpnds.length % 4 != 0;
+      // Only the first curve of a command may carry the optional delta.
       final currHasDelta = currOpnds.length % 4 != 0;
 
-      final p0prev = prevHasDelta ? prevOpnds.first : null;
-      final p0 = currHasDelta ? currOpnds.first : null;
-
-      // Is axis delta same for two curves
-      if (p0?.value == p0prev?.value) {
-        // Removing delta - it's already present in a previous command
-        if (currHasDelta) {
-          currOpnds.removeAt(0);
-        }
-
+      if (!currHasDelta) {
         prevOpnds.addAll(currOpnds);
         return true;
       }
